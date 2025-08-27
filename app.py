@@ -4,14 +4,18 @@ import numpy as np
 import joblib
 import matplotlib.pyplot as plt
 import seaborn as sns
+import os
 
 # Load saved model, scaler, and encoders
 model = joblib.load("model.pkl")
 scaler = joblib.load("scaler.pkl")
 encoders = joblib.load("encoders.pkl")
 
-# Load dataset for plotting reference
-df = pd.read_csv("WA_Fn-UseC_-Telco-Customer-Churn.csv")
+# Load dataset for plotting reference (safe relative path)
+base_dir = os.path.dirname(__file__)
+data_path = os.path.join(base_dir, "data", "WA_Fn-UseC_-Telco-Customer-Churn.csv")
+
+df = pd.read_csv(data_path)
 df = df.drop('customerID', axis=1)
 df['TotalCharges'] = pd.to_numeric(df['TotalCharges'], errors='coerce')
 df = df.dropna()
@@ -89,3 +93,7 @@ axes[2].scatter(prediction, input_df['tenure'][0], color='red', s=100, label="Yo
 axes[2].legend()
 
 st.pyplot(fig)
+
+# --- Dataset credit ---
+st.sidebar.markdown("---")
+st.sidebar.caption("Dataset Source: IBM Sample Dataset (Telco Customer Churn) via Kaggle.")
